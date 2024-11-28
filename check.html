@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Management</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="app" >
+        <form id="add-product-form">
+            <h2>Add Product</h2>
+            <input type="text" id="pdtid" placeholder="Product ID" required>
+            <input type="text" id="name" placeholder="Product Name" required>
+            
+            <!-- Dropdown for Category -->
+            <label for="category">Category:</label>
+            <select id="category" required>
+                <option value="grocery">Grocery</option>
+                <option value="veggies">Veggies</option>
+                <option value="fruits">Fruits</option>
+           
+            </select>
+            
+            <input type="number" id="unitprice" placeholder="Unit Price" required>
+            <input type="number" id="quantity" placeholder="Quantity" required>
+
+            <!-- Dropdown for Location -->
+            <label for="location">Location:</label>
+            <select id="location" required>
+                <option value="Loc1">LOC1</option>
+                <option value="Loc2">LOC2</option>
+                <option value="Loc3">LOC3</option>
+            </select>
+
+            <button type="submit">Add Product</button>
+        </form>
+
+        <div id="stock-display">
+            <h2>Stock</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Category</th>
+                        <th>Location</th>
+                        <th>Rate</th>
+                        <th>Quantity</th>
+                        <th>Total</th>
+                        <th>Discount</th>
+                        <th>Net Amt</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="stock-table-body"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Modal for editing product -->
+    <div id="edit-modal" style="display: none;">
+        <div class="modal-content">
+            <h2>Edit Product</h2>
+            <input type="text" id="edit-pdtid" placeholder="Product ID" disabled>
+            <input type="text" id="edit-name" placeholder="Product Name">
+            <label for="edit-category">Category:</label>
+            <select id="edit-category">
+                <option value="grocery">Grocery</option>
+                <option value="veggies">Veggies</option>
+                <option value="fruits">Fruits</option>
+               
+            </select>
+            <input type="number" id="edit-unitprice" placeholder="Unit Price">
+            <input type="number" id="edit-quantity" placeholder="Quantity">
+            <label for="edit-location">Location:</label>
+            <select id="edit-location">
+                <option value="Loc1">LOC1</option>
+                <option value="Loc2">LOC2</option>
+                <option value="LOC3">LOC3</option>
+            </select>
+            <button onclick="saveProduct()">Save</button>
+            <button onclick="closeModal()">Close</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
+
+
+
+/* Modal Styles */
+#edit-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center; z-index: 1000;
+}
+
+.modal-content {
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    width: 300px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+}
+
+button {
+    padding: 10px;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    cursor: pointer; margin-top: 10px;
+}
+
+button:hover {
+    background-color: #0056b3;
+}
+
+#close-modal {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+
+const apiUrl = 'http://localhost:3000/products';
+
+// Fetch and display products
+async function loadProducts() {
+    const res = await fetch(apiUrl);
+    const products = await res.json();
+    const tbody = document.getElementById('stock-table-body');
+    tbody.innerHTML = '';
+    products.forEach(product => {
+        const total = product.unitprice * product.quantity;
+        const discountAmt = calculateDiscount(product.category, total);
+        const netAmt = total - discountAmt;
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td>${product.pdtid}</td>
+            <td>${product.name}</td>
+            <td>${product.category}</td>
+            <td>${product.location}</td>
+            <td>${product.unitprice}</td>
+            <td>${product.quantity}</td>
+            <td>${total}</td>
+            <td>${discountAmt}</td>
+            <td>${netAmt}</td>
+            <td>
+                <button onclick="editProduct('${product.pdtid}')">Edit</button>
+                <button onclick="deleteProduct('${product.pdtid}')">Delete</button>
+            </td>
+        `;
+        tbody.appendChild(tr);
+    });
+}
+
+// Calculate discount based on category
+function calculateDiscount(category, total) {
+    let discount = 0;
+    if (category === 'veggies') {
+        discount = total * 0.1; // 10% discount
+    } else if (category === 'fruits') {
+        discount = total * 0.05; // 5% discount
+    } else if (category === 'grocery') {
+        discount = total * 0.03; // 3% discount
+    }
+    return discount;
+}
+
+// Add product
+document.getElementById('add-product-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const pdtid = document.getElementById('pdtid').value;
+    const name = capitalize(document.getElementById('name').value);
+    const category = document.getElementById('category').value;
+    const unitprice = document.getElementById('unitprice').value;
+    const quantity = document.getElementById('quantity').value;
+    const location = document.getElementById('location').value;
+
+    await fetch(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pdtid, name, category, unitprice, quantity, location })
+    });
+    loadProducts();
+    e.target.reset();
+});
+
+// Edit product
+async function editProduct(pdtid) {
+    const res = await fetch(`${apiUrl}/${pdtid}`);
+    const product = await res.json();
+    document.getElementById('edit-pdtid').value = product.pdtid;
+    document.getElementById('edit-name').value = product.name;
+    document.getElementById('edit-category').value = product.category;
+    document.getElementById('edit-unitprice').value = product.unitprice;
+    document.getElementById('edit-quantity').value = product.quantity;
+    document.getElementById('edit-location').value = product.location;
+
+ // Store the actual MongoDB ID in a hidden field
+ //document.getElementById('edit-id').value = product._id;
+
+    document.getElementById('edit-modal').style.display = 'block';
+    console.log("editedvalues:"+product.name+"is"+product.unitprice+"rs per kg, have"+product.quantity+"kg");
+    
+}
+
+//fn to capitalize a string
+function capitalize(str) {
+    return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
+}
+// Save edited product
+async function saveProduct() {
+    const id = document.getElementById('edit-pdtid').value;
+    const name = capitalize(document.getElementById('edit-name').value);
+    const category = document.getElementById('edit-category').value;
+    const unitprice = document.getElementById('edit-unitprice').value;
+    const quantity = document.getElementById('edit-quantity').value;
+    const location = document.getElementById('edit-location').value;
+
+    try {
+        const response = await fetch(`${apiUrl}/${id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, category, unitprice, quantity, location })
+        });
+
+        if (!response.ok) {
+            throw new Error(`Failed to save product: ${response.statusText}`);
+        }
+
+        const updatedProduct = await response.json();
+        console.log(updatedProduct);
+        loadProducts();
+        closeModal();
+
+    } catch (error) {
+        console.error('Error in saving product:', error); alert(`Error: ${error.message}`);
+    }
+}
+
+
+// Close modal
+function closeModal() {
+    document.getElementById('edit-modal').style.display = 'none';
+}
+
+// Delete product
+async function deleteProduct(pdtid) {
+    await fetch(`${apiUrl}/${pdtid}`, { method: 'DELETE' });
+    loadProducts();
+}
+
+// Initial load
+loadProducts();
+
+
+
+const express = require('express');
+const mongoose = require('mongoose');
+const bodyParser = require('body-parser');
+const cors = require('cors');
+
+const app = express();
+
+// Middleware
+app.use(cors());
+app.use(bodyParser.json());
+app.use(express.static('public'));
+
+// MongoDB connection
+mongoose.connect('mongodb://127.0.0.1:27017/stockDB')
+    .then(() => console.log('MongoDB connected'))
+    .catch(err => console.error(err));
+
+// Schema and Model
+const productSchema = new mongoose.Schema({
+    pdtid: { type: String, unique: true, required: true },
+
+    name: String,
+    category: String,
+    unitprice: { type: Number, required: true },
+    quantity: { type: Number, required: true },
+    location: String
+});
+const Product = mongoose.model('Product', productSchema);
+
+// Routes
+app.get('/products', async (req, res) => {
+    const products = await Product.find();
+    res.json(products);
+});
+//for getting  single pdt
+app.get('/products/:id', async (req, res) => {
+    try {
+        const product = await Product.findOne({ pdtid: req.params.id });
+        if (!product) {
+            return res.status(404).json({ error: 'Product not found' });
+        }
+        res.json(product);
+    } catch (err) {
+        res.status(500).json({ error: 'Server error' });
+    }
+});
+
+
+
+// app.post('/products', async (req, res) => {
+//     const newProduct = new Product(req.body);
+//     await newProduct.save();
+//     res.json(newProduct);
+// });
+app.post('/products', async (req, res) => {
+    try {
+        const { pdtid, unitprice, quantity } = req.body;
+        if (!pdtid || !unitprice || !quantity) {
+            return res.status(400).json({ error: 'pdtid, unitprice, and quantity are required.' });
+        }
+
+           // Check for duplicate Product ID
+           const existingProduct = await Product.findOne({ pdtid });
+           if (existingProduct) {
+               return res.status(400).json({ error: 'Product ID already exists' });
+           }
+   
+        const newProduct = new Product(req.body);
+        await newProduct.save();
+        res.json(newProduct);
+    } catch (err) {
+        // console.error('Error in adding product:', err);
+        // res.status(500).json({ error: 'Server error' });
+        if (err.code === 11000) {
+            res.status(400).json({ error: 'pdtid must be unique.' });
+        } else {
+            console.error('Error in adding product:', err);
+            res.status(500).json({ error: 'Server error' });
+        }
+    }
+});
+
+
+
+app.put('/products/:id', async (req, res) => {
+    try {
+         // Convert the provided ID to ObjectId
+        // const productId =new mongoose.Types.ObjectId(req.params.id);
+        const updatedProduct = await Product.findOneAndUpdate( { pdtid: req.params.id }, req.body, { new: true });
+        if (!updatedProduct) {
+            return res.status(404).json({ message: 'Product not found' });
+        }
+        res.json(updatedProduct);
+    } catch (err) {
+        console.error('Error in updating product:', err);
+        res.status(500).json({ error: 'Server error' });
+    }
+});
+app.delete('/products/:id', async (req, res) => {
+    await Product.findOneAndDelete({ pdtid: req.params.id });
+    res.json({ message: 'Product deleted' });
+});
+
+// Start server
+app.listen(3000, () => console.log('Server running on http://localhost:3000'));

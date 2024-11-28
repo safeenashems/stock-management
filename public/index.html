@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Management</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .pagination {
+            display: flex;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        .pagination button {
+            margin: 0 5px;
+            padding: 5px 10px;gap: 10px;
+        }
+    </style>
+</head>
+<body>
+    <h3>FARM FRESH SUPER MARKET</h3>
+    <div id="app" class="container" >
+        <div class="left-side">   <!-- Left Side - Add Product Form --> 
+        <form id="add-product-form">
+            <h3>Add Product</h3>
+            <input type="text" id="pdtid" placeholder="Product ID" required><br>
+            <input type="text" id="name" placeholder="Product Name" required><br>
+            
+            <!-- Dropdown for Category -->
+            <label for="category">Category </label>
+            <select id="category" required>
+                <option value="Grocery" selected>Grocery</option>
+                <option value="Veggies">Veggies</option>
+                <option value="Fruits">Fruits</option>
+           
+            </select><br>
+            
+            <input type="number" id="unitprice" placeholder="Unit Price" required><br>
+            <input type="number" id="quantity" placeholder="Quantity" required><br>
+
+            <!-- Dropdown for Location -->
+            <label for="location">Location </label>
+            <select id="location" required>
+                <option value="LOC1" selected>LOC1</option>
+                <option value="LOC2">LOC2</option>
+                <option value="LOC3">LOC3</option>
+            </select><br>
+
+            <button type="submit" style="float: right;">Add</button>
+        </form>
+    </div>
+
+    <!-- Right Side - Stock Table --><div class="right-side">
+     
+        <div id="stock-display">
+            <!-- <h3>Inventory List</h3> -->
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Category</th>
+                        <th>Location</th>
+                        <th>Rate</th>
+                        <th>Quantity</th>
+                        <th>Total</th>
+                        <th>Discount</th>
+                        <th>Net Amt</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="stock-table-body"></tbody>
+            </table>
+
+<!-- for grand total display -->
+            <div id="grand-totals" style="margin-top: 20px; background-color: aliceblue; padding: 10px; text-align: center;">
+                <p><strong>Grand Total : </strong> <span id="grand-total-amount"style="padding-right: 5%;color:red;">₹0</span>
+                    <strong>Discount : </strong><span id="grand-discount-amount" style="padding-right: 5%;color:red;">₹0</span>
+                    <strong>Net Amount : </strong><span id="grand-net-amount"style="padding-right: 5%;color:red;"> ₹0</span></p>
+            </div>
+
+
+            <!-- for pagination --><div id="pagination"></div>
+        </div>
+    </div></div>
+
+    <!-- Modal for editing product -->
+    <div id="edit-modal" style="display: none;">
+        <div class="modal-content">
+            <h3>Edit Product</h3>
+            <input type="text" id="edit-pdtid" placeholder="Product ID" disabled>
+            <input type="text" id="edit-name" placeholder="Product Name">
+            <label for="edit-category">Category:</label>
+            <select id="edit-category">
+                <option value="Grocery">Grocery</option>
+                <option value="Veggies">Veggies</option>
+                <option value="Fruits">Fruits</option>
+               
+            </select>
+            <input type="number" id="edit-unitprice" placeholder="Unit Price">
+            <input type="number" id="edit-quantity" placeholder="Quantity">
+            <label for="edit-location">Location:</label>
+            <select id="edit-location">
+                <option value="LOC1">LOC1</option>
+                <option value="LOC2">LOC2</option>
+                <option value="LOC3">LOC3</option>
+            </select>
+            <button onclick="saveProduct()">Save</button>
+            <button onclick="closeModal()">Close</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
