@@ -1,5 +1,5 @@
 
-const apiUrl = 'http://localhost:3000/products';
+const apiUrl = '/products';
 
 let currentPage = 1;
 let categoryChart = null;
