@@ -3,113 +3,262 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Stock Management</title>
+    <title>Farm Fresh Super Market | Inventory</title>
     <link rel="stylesheet" href="styles.css">
-    <style>
-        .pagination {
-            display: flex;
-            justify-content: center;
-            margin-top: 20px;
-        }
-        .pagination button {
-            margin: 0 5px;
-            padding: 5px 10px;gap: 10px;
-        }
-    </style>
 </head>
+
 <body>
-    <h3>FARM FRESH SUPER MARKET</h3>
-    <div id="app" class="container" >
-        <div class="left-side">   <!-- Left Side - Add Product Form --> 
-        <form id="add-product-form">
-            <h3>Add Product</h3>
-            <input type="text" id="pdtid" placeholder="Product ID" required><br>
-            <input type="text" id="name" placeholder="Product Name" required><br>
-            
-            <!-- Dropdown for Category -->
-            <label for="category">Category </label>
-            <select id="category" required>
-                <option value="Grocery" selected>Grocery</option>
-                <option value="Veggies">Veggies</option>
-                <option value="Fruits">Fruits</option>
-           
-            </select><br>
-            
-            <input type="number" id="unitprice" placeholder="Unit Price" required><br>
-            <input type="number" id="quantity" placeholder="Quantity" required><br>
 
-            <!-- Dropdown for Location -->
-            <label for="location">Location </label>
-            <select id="location" required>
-                <option value="LOC1" selected>LOC1</option>
-                <option value="LOC2">LOC2</option>
-                <option value="LOC3">LOC3</option>
-            </select><br>
-
-            <button type="submit" style="float: right;">Add</button>
-        </form>
+<header class="top-header">
+    <div class="brand">
+        <span class="brand-main">FARM FRESH</span>
+        <span class="brand-sub">SUPER MARKET</span>
     </div>
+    <div class="header-label">INVENTORY MANAGEMENT SYSTEM</div>
+</header>
 
-    <!-- Right Side - Stock Table --><div class="right-side">
-     
-        <div id="stock-display">
-            <!-- <h3>Inventory List</h3> -->
-            <table>
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Name</th>
-                        <th>Category</th>
-                        <th>Location</th>
-                        <th>Rate</th>
-                        <th>Quantity</th>
-                        <th>Total</th>
-                        <th>Discount</th>
-                        <th>Net Amt</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-                <tbody id="stock-table-body"></tbody>
-            </table>
+<main class="main-layout">
 
-<!-- for grand total display -->
-            <div id="grand-totals" style="margin-top: 20px; background-color: aliceblue; padding: 10px; text-align: center;">
-                <p><strong>Grand Total : </strong> <span id="grand-total-amount"style="padding-right: 5%;color:red;">₹0</span>
-                    <strong>Discount : </strong><span id="grand-discount-amount" style="padding-right: 5%;color:red;">₹0</span>
-                    <strong>Net Amount : </strong><span id="grand-net-amount"style="padding-right: 5%;color:red;"> ₹0</span></p>
+    <!-- LEFT: ADD PRODUCT FORM -->
+    <aside class="add-panel">
+
+        <div class="panel-heading">
+            <h2>Add Product</h2>
+            <p>Enter new inventory details</p>
+        </div>
+
+        <form id="add-product-form">
+
+            <div class="form-group">
+                <label for="pdtid">Product ID</label>
+                <input type="text" id="pdtid" required>
+            </div>
+
+            <div class="form-group">
+                <label for="name">Product Name</label>
+                <input type="text" id="name" placeholder="Product name" required>
+            </div>
+
+            <div class="form-group">
+                <label for="category">Category</label>
+                <select id="category" required>
+                    <option value="">Select category</option>
+                    <option value="Grocery">Grocery</option>
+                    <option value="Fruits">Fruits</option>
+                    <option value="Veggies">Veggies</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="unitprice">Unit Price</label>
+                <input type="number" id="unitprice" min="0" step="0.01" required>
+            </div>
+
+            <div class="form-group">
+                <label for="quantity">Quantity</label>
+                <input type="number" id="quantity" min="0" required>
+            </div>
+
+            <div class="form-group">
+                <label for="location">Location</label>
+                <select id="location" required>
+                    <option value="">Select location</option>
+                    <option value="LOC1">LOC1</option>
+                    <option value="LOC2">LOC2</option>
+                    <option value="LOC3">LOC3</option>
+                </select>
+            </div>
+
+            <button type="submit" class="add-button">
+                + Add Product
+            </button>
+
+        </form>
+
+    </aside>
+
+
+    <!-- RIGHT: DASHBOARD -->
+    <section class="dashboard">
+
+        <!-- PAGE HEADING -->
+        <div class="page-heading">
+            <div>
+                <h1>Dashboard Overview </h1>
+              
+            </div>
+            <span id="dashboard-date"></span>
+        </div>
+
+
+        <!-- TOP DASHBOARD: CARDS + CHART -->
+        <div class="dashboard-top">
+
+            <!-- FOUR SUMMARY CARDS -->
+            <div class="summary-cards">
+
+                <div class="summary-card">
+                    <span>Total Products</span>
+                    <h2 id="total-products">0</h2>
+                </div>
+
+                <div class="summary-card">
+                    <span>Total Quantity</span>
+                    <h2 id="total-quantity">0</h2>
+                </div>
+
+                <div class="summary-card">
+                    <span>Stock Value</span>
+                    <h2 id="stock-value">0.00</h2>
+                </div>
+
+                <div class="summary-card low-card">
+                    <span>Low Stock</span>
+                    <h2 id="low-stock">0</h2>
+                </div>
+
             </div>
 
 
-            <!-- for pagination --><div id="pagination"></div>
-        </div>
-    </div></div>
+            <!-- CATEGORY BAR CHART -->
+            <div class="chart-panel">
 
-    <!-- Modal for editing product -->
-    <div id="edit-modal" style="display: none;">
-        <div class="modal-content">
-            <h3>Edit Product</h3>
-            <input type="text" id="edit-pdtid" placeholder="Product ID" disabled>
-            <input type="text" id="edit-name" placeholder="Product Name">
-            <label for="edit-category">Category:</label>
-            <select id="edit-category">
+                <h3>Stock by Category</h3>
+
+                <div class="chart-container">
+                    <canvas id="categoryChart"></canvas>
+                </div>
+
+            </div>
+
+            <!-- CATEGORY pie CHART -->
+            <div class="chart-panel">
+
+                <h3>Stock by Location</h3>
+
+                <div class="chart-container">
+                    <canvas id="locationChart"></canvas>
+                </div>
+
+            </div>
+
+
+        </div>
+
+
+        <!-- INVENTORY TABLE -->
+        <div class="inventory-panel">
+
+            <div class="inventory-heading">
+                <h3>Product Inventory</h3>
+                <span>Manage your stock</span>
+            </div>
+
+            <div class="table-container">
+
+                <table id="stock-table">
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Category</th>
+                            <th>Rate</th>
+                            <th>Quantity</th>
+                            <th>Location</th>
+                            <th>Total</th>
+                            <th>Discount</th>
+                            <th>Net Amount</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="stock-table-body"></tbody>
+
+                </table>
+
+            </div>
+
+
+            <!-- GRAND TOTALS -->
+            <div class="grand-totals">
+
+                <div>
+                    <span>Grand Total</span>
+                    <strong id="grand-total-amount">0.00</strong>
+                </div>
+
+                <div>
+                    <span>Total Discount</span>
+                    <strong id="grand-discount-amount">0.00</strong>
+                </div>
+
+                <div>
+                    <span>Net Amount</span>
+                    <strong id="grand-net-amount">0.00</strong>
+                </div>
+
+            </div>
+
+
+            <!-- PAGINATION -->
+            <div id="pagination"></div>
+
+        </div>
+
+    </section>
+
+</main>
+
+
+<!-- EDIT PRODUCT MODAL -->
+<div id="edit-modal" class="modal">
+
+    <div class="modal-content">
+
+        <h2>Edit Product</h2>
+
+        <form id="edit-product-form">
+
+            <input type="hidden" id="edit-pdtid">
+
+            <label for="edit-name">Product Name</label>
+            <input type="text" id="edit-name" required>
+
+            <label for="edit-category">Category</label>
+            <select id="edit-category" required>
                 <option value="Grocery">Grocery</option>
-                <option value="Veggies">Veggies</option>
                 <option value="Fruits">Fruits</option>
-               
+                <option value="Veggies">Veggies</option>
             </select>
-            <input type="number" id="edit-unitprice" placeholder="Unit Price">
-            <input type="number" id="edit-quantity" placeholder="Quantity">
-            <label for="edit-location">Location:</label>
-            <select id="edit-location">
+
+            <label for="edit-unitprice">Unit Price</label>
+            <input type="number" id="edit-unitprice" min="0" step="0.01" required>
+
+            <label for="edit-quantity">Quantity</label>
+            <input type="number" id="edit-quantity" min="0" required>
+
+            <label for="edit-location">Location</label>
+            <select id="edit-location" required>
                 <option value="LOC1">LOC1</option>
                 <option value="LOC2">LOC2</option>
                 <option value="LOC3">LOC3</option>
             </select>
-            <button onclick="saveProduct()">Save</button>
-            <button onclick="closeModal()">Close</button>
-        </div>
+
+            <div class="modal-buttons">
+                <button type="button" onclick="saveProduct()">Save Changes</button>
+                <button type="button" onclick="closeModal()">Cancel</button>
+            </div>
+
+        </form>
+
     </div>
 
-    <script src="script.js"></script>
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="script.js"></script>
+
 </body>
 </html>
